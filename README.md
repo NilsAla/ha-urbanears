@@ -2,7 +2,7 @@
 
 Steuert den WLAN-Lautsprecher **Urbanears Baggen** lokal aus Home Assistant, ohne Cloud und ohne die Urbanears-App.
 
-Entwickelt und getestet mit einem Baggen (Firmware 1.3.26). Der **Stammen** gehört zur selben Reihe und wird bei der Suche ebenfalls erkannt, ist aber ungetestet.
+Entwickelt und getestet mit zwei Baggen (Firmware 1.3.26). Der **Stammen** gehört zur selben Reihe und wird bei der Suche ebenfalls erkannt, ist aber ungetestet.
 
 *Inoffizielles Projekt, nicht mit Urbanears oder Zound Industries verbunden.*
 
@@ -20,12 +20,12 @@ Entwickelt und getestet mit einem Baggen (Firmware 1.3.26). Der **Stammen** geh�
 | Internetradio durchsuchen | Medienbrowser, inklusive Suche |
 | Bluetooth-Kopplung | Taste |
 | Lautsprecher umbenennen | Textfeld |
+| Multiroom-Gruppe (Solo/Multi) | Mediaplayer → Gruppieren |
 | Multiroom-Übertragung optimieren | Schalter |
 | Neuen Lautsprecher ins WLAN bringen | Einrichtungsdialog, mit automatischer Erkennung |
 
 ### Was nicht enthalten ist
 
-- **Multiroom-Gruppen** (Solo/Multi): Zum Entwickeln stand nur ein Lautsprecher zur Verfügung.
 - **Links, Dateien und Sprachansagen:** Dafür gibt es den eingebauten Google-Cast-Empfänger, den Home Assistant als eigenen Mediaplayer einbindet.
 - **Sleeptimer:** Die Firmware nimmt den Befehl an, ignoriert ihn aber. Eine Automation mit `media_player.turn_off` erfüllt denselben Zweck.
 
@@ -53,6 +53,27 @@ Ein neuer oder zurückgesetzter Lautsprecher öffnet ein eigenes Einrichtungs-WL
 **Von Hand:** *Integration hinzufügen → Urbanears Connected → Neuen Lautsprecher ins WLAN bringen*.
 
 Home Assistant verbindet sich kurz mit dem Einrichtungs-WLAN, fragt nach Heimnetz, Passwort und Namen und schaltet das WLAN des Servers danach wieder aus. Das Passwort wird mit dem Schlüssel des Lautsprechers verschlüsselt übertragen und nicht gespeichert. Das Einrichtungs-WLAN selbst ist offen, das gibt der Lautsprecher so vor: Bestätige deshalb nur Lautsprecher, die du gerade selbst einrichtest.
+
+## Multiroom
+
+Mehrere Lautsprecher spielen in der *Multi*-Gruppe synchron dasselbe. Das ist dieselbe Gruppe, die ein Druck auf den VOLUME-Knopf (SOLO/MULTI) schaltet.
+
+```yaml
+action: media_player.join
+target:
+  entity_id: media_player.baggen_wohnzimmer # gibt die Musik vor
+data:
+  group_members:
+    - media_player.baggen_kueche
+```
+
+`media_player.unjoin` nimmt einen Lautsprecher wieder heraus. Trifft es den, der die Musik vorgibt, löst sich die ganze Gruppe auf.
+
+- Was ein Lautsprecher vorher gespielt hat, endet beim Beitritt. Nach dem Verlassen der Gruppe geht er kurz darauf in Standby.
+- Es gibt nur **eine** Multi-Gruppe pro Netzwerk, mit höchstens fünf Lautsprechern. Wer eine neue mit einem anderen Lautsprecher an der Spitze bildet, löst die alte auf.
+- Die Gruppe überträgt Internetradio, Spotify, AirPlay, Bluetooth und AUX, aber **kein Google Cast**. Dafür gibt es Lautsprechergruppen in der Google-Home-App.
+- In Spotify und AirPlay heißt die Gruppe „Multi“. Bleibt nur ein Lautsprecher übrig, heißt er dort weiter so, bis auch er mit `media_player.unjoin` herausgenommen wird.
+- Gruppieren lassen sich nur die Player dieser Integration, nicht die von Google Cast oder Music Assistant.
 
 ## Aktionen
 

@@ -182,6 +182,9 @@
     },
     "browse_busy": {
       "message": "Das Durchsuchen der Sender würde die Wiedergabe unterbrechen. Stoppe sie oder wähle zuerst Internet Radio als Quelle."
+    },
+    "cannot_group": {
+      "message": "{entity_id} ist kein Player von Urbanears Connected. Nutze den Player, den diese Integration für den Lautsprecher angelegt hat."
     }
   },
   "services": {

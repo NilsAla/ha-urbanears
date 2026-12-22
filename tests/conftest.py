@@ -52,6 +52,9 @@ class FakeSpeaker:
         self.page_timeouts = 1  # how often the second block of a long list times out
         self.presets = {}
         self.networks = []
+        self.lan = [self]  # all speakers that share the Multi group
+        self.outdated = 0  # how many looks at the others still show an old leader
+        self.slow = 1  # how many looks it takes to notice that a leader left
         self.n = {
             "sys.power": 1,
             "sys.mode": 6,
@@ -74,6 +77,8 @@ class FakeSpeaker:
             "nav.preset.currentPreset": 0xFFFFFFFF,
             "bluetooth.discoverableState": 0,
             "multiroom.device.transportOptimisation": 0,
+            "multiroom.group.state": 0,
+            "multiroom.group.id": "",
             "sys.info.friendlyName": "Baggen Test",
             "sys.info.radioId": MAC,
             "sys.info.modelName": "Baggen",
@@ -133,6 +138,13 @@ class FakeSpeaker:
         elif node == "sys.power":
             self.n[node] = int(value)
             self.n["sys.mode"] = 6 if value == "1" else 7
+        elif node == "multiroom.singlegroup.state":
+            return self.switch_multi(value == "1")
+        elif node == "multiroom.group.state":
+            for other in self.lan:
+                if other.n[node] == 2:
+                    other.n[node] = 1
+            self.n[node] = int(value)
         elif node == "nav.searchTerm":
             self.term = value
         elif isinstance(self.n.get(node), int):
@@ -141,12 +153,34 @@ class FakeSpeaker:
             self.n[node] = value
         return "FS_OK"
 
+    def switch_multi(self, multi):
+        """The first speaker leads; the others stay when the leader leaves."""
+        if (self.n["multiroom.group.state"] != 0) == multi:
+            return "FS_FAIL"
+        if self.n["multiroom.group.state"] == 2:
+            for other in self.lan:
+                other.outdated = 0 if other is self else other.slow
+        led = self.outdated > 0 or any(s.n["multiroom.group.state"] == 2 for s in self.lan)
+        if multi:
+            self.outdated = 0
+        role = (1 if led else 2) if multi else 0
+        self.n["multiroom.group.state"] = role
+        self.n["multiroom.group.id"] = "multi" if multi else ""
+        self.n["sys.mode"] = 2 if role == 1 else 6
+        return "FS_OK"
+
     def rows(self, node):
         f = lambda **kw: "".join(
             f'<field name="{k}">{self.typed(v)}</field>' for k, v in kw.items()
         )
         if node == "sys.caps.validModes":
             return [f(id=m, selectable=int(m in SELECTABLE), label=m) for m in MODES]
+        if node == "multiroom.device.listAll":
+            others = [s.n["multiroom.group.state"] for s in self.lan if s is not self]
+            if self.outdated:
+                self.outdated -= 1
+                others[0] = 2
+            return [f(friendlyname="x", grouprole=role) for role in others]
         if node == "sys.caps.eqPresets":
             return [f(label=e) for e in EQ]
         if node == "sys.caps.eqBands":

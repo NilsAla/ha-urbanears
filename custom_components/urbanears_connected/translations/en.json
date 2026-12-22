@@ -182,6 +182,9 @@
     },
     "browse_busy": {
       "message": "Browsing stations would interrupt the playback. Stop it or select Internet Radio as the source first."
+    },
+    "cannot_group": {
+      "message": "{entity_id} is not an Urbanears Connected player. Use the player that this integration created for the speaker."
     }
   },
   "services": {

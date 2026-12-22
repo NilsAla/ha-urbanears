@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 from enum import IntFlag
 from typing import Any
 
 from homeassistant.components.media_player import (
+    DOMAIN as MEDIA_PLAYER_DOMAIN,
     BrowseMedia,
     MediaPlayerDeviceClass,
     MediaPlayerEntity,
@@ -20,12 +21,26 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import format_mac
+from homeassistant.helpers.dispatcher import (
+    async_dispatcher_connect,
+    async_dispatcher_send,
+)
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .api import FsApiError
+from .api import FsApiConnectionError, FsApiError
 from .browse_media import RadioPath, async_browse, async_search, parse_preset
-from .const import DOMAIN, MODE_AUX, MODE_RADIO
+from .const import (
+    DOMAIN,
+    GROUP_LEADER,
+    GROUP_MEMBER,
+    GROUP_SOLO,
+    MODE_AUX,
+    MODE_RADIO,
+    SIGNAL_GROUP_CHANGED,
+)
 from .coordinator import UrbanearsConfigEntry, UrbanearsCoordinator
 from .entity import UrbanearsEntity
 
@@ -72,6 +87,7 @@ BASE_FEATURES = (
     | Feature.PLAY_MEDIA
     | Feature.BROWSE_MEDIA
     | Feature.SEARCH_MEDIA
+    | Feature.GROUPING
 )
 CAPS_TO_FEATURES = {
     PlayCaps.PAUSE: Feature.PLAY | Feature.PAUSE,
@@ -111,12 +127,25 @@ class UrbanearsMediaPlayer(UrbanearsEntity, MediaPlayerEntity):
         self._attr_sound_mode_list = list(info.eq_presets.values())
         self._position_updated_at: datetime | None = None
         self._update_position()
+        self._group = self._group_state
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the group changes of the other speakers."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, SIGNAL_GROUP_CHANGED, self.async_write_ha_state
+            )
+        )
 
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle new data."""
         self._update_position()
         super()._handle_coordinator_update()
+        if self._group != (group := self._group_state):
+            self._group = group
+            async_dispatcher_send(self.hass, SIGNAL_GROUP_CHANGED)
 
     def _update_position(self) -> None:
         """Remember when the position was read."""
@@ -263,6 +292,115 @@ class UrbanearsMediaPlayer(UrbanearsEntity, MediaPlayerEntity):
                 for slot, preset in sorted(self.coordinator.presets.items())
             }
         }
+
+    # Group
+
+    @property
+    def _group_state(self) -> tuple[bool, int, str | None]:
+        """Return what the other speakers need to know to list the group."""
+        coordinator = self.coordinator
+        return (
+            coordinator.last_update_success,
+            coordinator.group_role,
+            coordinator.group_id,
+        )
+
+    def _speakers(self) -> dict[str, UrbanearsCoordinator]:
+        """Return all speakers in Home Assistant by the entity id of their player."""
+        registry = er.async_get(self.hass)
+        speakers = {}
+        entry: UrbanearsConfigEntry
+        for entry in self.hass.config_entries.async_loaded_entries(DOMAIN):
+            entity_id = registry.async_get_entity_id(
+                MEDIA_PLAYER_DOMAIN, DOMAIN, format_mac(entry.runtime_data.info.mac)
+            )
+            if entity_id:
+                speakers[entity_id] = entry.runtime_data
+        return speakers
+
+    @property
+    def group_members(self) -> list[str]:
+        """Return the players in the same group, the leader first."""
+        if (group_id := self.coordinator.group_id) is None:
+            return []
+        members = [
+            (speaker.group_role != GROUP_LEADER, entity_id)
+            for entity_id, speaker in self._speakers().items()
+            if speaker.last_update_success and speaker.group_id == group_id
+        ]
+        return [entity_id for _, entity_id in sorted(members)]
+
+    @staticmethod
+    async def _async_read_roles(
+        speakers: list[UrbanearsCoordinator],
+    ) -> dict[UrbanearsCoordinator, int]:
+        """Read the current roles, leaving out speakers that do not answer."""
+        roles = {}
+        for speaker in speakers:
+            try:
+                roles[speaker] = await speaker.async_read_group_role()
+            except FsApiConnectionError:
+                continue
+        return roles
+
+    async def async_join_players(self, group_members: list[str]) -> None:
+        """Play the same as this speaker on others."""
+        speakers = self._speakers()
+        for entity_id in group_members:
+            if entity_id not in speakers:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="cannot_group",
+                    translation_placeholders={"entity_id": entity_id},
+                )
+        members = [
+            speakers[entity_id]
+            for entity_id in dict.fromkeys(group_members)
+            if speakers[entity_id] is not self.coordinator
+        ]
+
+        async def _join() -> None:
+            roles = await self._async_read_roles(list(speakers.values()))
+            role = roles.get(self.coordinator, GROUP_SOLO)
+            if role == GROUP_SOLO or GROUP_LEADER not in roles.values():
+                # The first speaker in the group leads it, so empty it before.
+                # This also ends a group whose leader is gone.
+                for speaker in sorted(roles, key=roles.__getitem__):
+                    if roles[speaker] != GROUP_SOLO:
+                        await speaker.async_set_multi(False)
+                await self.coordinator.async_lead_group()
+            for speaker in members:
+                await speaker.async_set_multi(True)
+
+        await self._async_run_group(_join, list(speakers.values()))
+
+    async def async_unjoin_player(self) -> None:
+        """Leave the group; without its leader, the whole group ends."""
+        speakers = list(self._speakers().values())
+
+        async def _unjoin() -> None:
+            if await self.coordinator.async_read_group_role() == GROUP_LEADER:
+                # The others would stay in Multi mode and wait for a leader.
+                roles = await self._async_read_roles(speakers)
+                for speaker, role in roles.items():
+                    if role == GROUP_MEMBER:
+                        await speaker.async_set_multi(False)
+            await self.coordinator.async_set_multi(False)
+
+        await self._async_run_group(_unjoin, speakers)
+
+    async def _async_run_group(
+        self,
+        command: Callable[[], Awaitable[None]],
+        speakers: list[UrbanearsCoordinator],
+    ) -> None:
+        """Run a group command and refresh every speaker it may have changed."""
+        try:
+            await self.coordinator.async_run(command)
+        finally:
+            for speaker in speakers:
+                if speaker is not self.coordinator:
+                    await speaker.async_request_refresh()
 
     # Commands
 

@@ -18,6 +18,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import FsApi, FsApiAuthError, FsApiConnectionError, FsApiError, Value
 from .const import (
     DOMAIN,
+    GROUP_LEADER,
+    GROUP_SOLO,
     MODE_STANDBY,
     PRESET_REFRESH_INTERVAL,
     PRESET_SLOTS,
@@ -49,6 +51,8 @@ POLLED_NODES = (
     "nav.preset.currentPreset",
     "bluetooth.discoverableState",
     "multiroom.device.transportOptimisation",
+    "multiroom.group.state",
+    "multiroom.group.id",
     "sys.info.friendlyName",
 )
 
@@ -209,6 +213,18 @@ class UrbanearsCoordinator(DataUpdateCoordinator[dict[str, Value]]):
         key = self.int_value("sys.mode")
         return None if key is None else self.info.modes.get(key)
 
+    @property
+    def group_role(self) -> int:
+        """Return the role in the Multi group."""
+        return self.int_value("multiroom.group.state") or GROUP_SOLO
+
+    @property
+    def group_id(self) -> str | None:
+        """Return the id of the Multi group, or None in Solo mode."""
+        if self.group_role == GROUP_SOLO:
+            return None
+        return self.text_value("multiroom.group.id")
+
     # Commands
 
     async def async_run(self, command: Callable[[], Awaitable[Any]]) -> Any:
@@ -258,6 +274,49 @@ class UrbanearsCoordinator(DataUpdateCoordinator[dict[str, Value]]):
             if await self.api.get("sys.mode") == mode.key:
                 return
             await asyncio.sleep(0.25)
+
+    async def async_read_group_role(self) -> int:
+        """Read the current role in the Multi group."""
+        return int(await self.api.get("multiroom.group.state") or GROUP_SOLO)
+
+    async def async_set_multi(self, multi: bool) -> None:
+        """Switch between Solo and Multi, like a push on the VOLUME knob.
+
+        There is one Multi group per network. The first speaker in it leads, and
+        the others play what the leader plays.
+        """
+        # The speaker rejects a request that changes nothing.
+        if (await self.async_read_group_role() != GROUP_SOLO) == multi:
+            return
+        if multi:
+            await self.async_wake()
+        await self.api.set("multiroom.singlegroup.state", int(multi))
+        await self._async_wait_for_group_role(
+            lambda role: (role != GROUP_SOLO) == multi
+        )
+
+    async def async_lead_group(self) -> None:
+        """Switch to Multi as the leader."""
+        # A speaker that still knows another leader joins as a member, which
+        # changes its input and stops what it plays. Give it time to notice that
+        # the leader has left.
+        for _ in range(8):
+            others = await self.api.get_list("multiroom.device.listAll")
+            if all(other.get("grouprole") != GROUP_LEADER for other in others):
+                break
+            await asyncio.sleep(0.25)
+        await self.async_set_multi(True)
+        if await self.async_read_group_role() != GROUP_LEADER:
+            await self.api.set("multiroom.group.state", GROUP_LEADER)
+            await self._async_wait_for_group_role(lambda role: role == GROUP_LEADER)
+
+    async def _async_wait_for_group_role(self, reached: Callable[[int], bool]) -> None:
+        """Wait until the speaker has changed its role in the group."""
+        for _ in range(20):
+            if reached(await self.async_read_group_role()):
+                return
+            await asyncio.sleep(0.25)
+        raise FsApiError("The speaker did not change its role in the group")
 
     async def async_play_preset(self, slot: int) -> None:
         """Play a preset, counted from 0."""
