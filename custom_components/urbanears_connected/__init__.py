@@ -10,6 +10,7 @@ from .api import FsApi
 from .const import DOMAIN
 from .coordinator import UrbanearsConfigEntry, UrbanearsCoordinator
 from .services import async_setup_services
+from .setup_discovery import async_setup_discovery
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -24,8 +25,9 @@ PLATFORMS = [
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the actions."""
+    """Set up the actions and the search for new speakers."""
     async_setup_services(hass)
+    async_setup_discovery(hass)
     return True
 
 

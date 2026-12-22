@@ -3,6 +3,13 @@
     "flow_title": "{name}",
     "step": {
       "user": {
+        "title": "Lautsprecher hinzufügen",
+        "menu_options": {
+          "setup": "Neuen Lautsprecher ins WLAN bringen",
+          "address": "Lautsprecher ist schon im Netzwerk"
+        }
+      },
+      "address": {
         "title": "Lautsprecher verbinden",
         "data": {
           "host": "IP-Adresse",
@@ -11,6 +18,49 @@
         "data_description": {
           "host": "Adresse des Lautsprechers in deinem Netzwerk.",
           "pin": "1234, sofern sie nicht geändert wurde."
+        }
+      },
+      "setup_confirm": {
+        "title": "Neuer Lautsprecher gefunden",
+        "description": "Ein Lautsprecher wartet auf seine Einrichtung (WLAN „{ssid}“). Home Assistant verbindet sich dafür kurz über das WLAN des Servers mit ihm. Fahre nur fort, wenn es dein Lautsprecher ist."
+      },
+      "setup_none": {
+        "title": "Kein neuer Lautsprecher gefunden",
+        "description": "Der Ring um den SOURCE-Knopf muss durchgehend blinken. Falls nicht: Drehe SOURCE auf das Wolken-Symbol und halte den Knopf gedrückt, bis der Ring blinkt. Der Lautsprecher vergisst dabei sein bisheriges WLAN. Er muss in WLAN-Reichweite des Home-Assistant-Servers stehen.",
+        "menu_options": {
+          "setup": "Noch einmal suchen",
+          "address": "IP-Adresse eingeben"
+        }
+      },
+      "setup_pick": {
+        "title": "Lautsprecher auswählen",
+        "data": {
+          "ssid": "Lautsprecher"
+        },
+        "data_description": {
+          "ssid": "Name des Einrichtungs-WLANs."
+        }
+      },
+      "setup_wifi": {
+        "title": "Mit deinem WLAN verbinden",
+        "description": "Dein {model} ist bereit. Das Passwort wird verschlüsselt an den Lautsprecher übertragen und nicht in Home Assistant gespeichert.",
+        "data": {
+          "ssid": "WLAN",
+          "password": "WLAN-Passwort",
+          "name": "Name des Lautsprechers"
+        },
+        "data_description": {
+          "ssid": "Netze, die der Lautsprecher empfängt.",
+          "password": "Bei einem offenen WLAN leer lassen.",
+          "name": "So heißt er auch in Spotify, AirPlay und Google Cast."
+        }
+      },
+      "setup_not_found": {
+        "title": "Lautsprecher nicht gefunden",
+        "description": "Der Lautsprecher hat die Daten angenommen, ist aber nicht im Netzwerk aufgetaucht. Blinkt der Ring um SOURCE wieder, war meist das Passwort für „{network}“ falsch.",
+        "menu_options": {
+          "setup_apply": "Weiter warten",
+          "setup_connect": "WLAN-Daten neu eingeben"
         }
       },
       "reconfigure": {
@@ -43,7 +93,11 @@
       "cannot_connect": "Der Lautsprecher antwortet nicht. Ist er eingesteckt und im selben Netzwerk?",
       "invalid_auth": "Die PIN ist falsch.",
       "invalid_host": "Das ist keine gültige Adresse.",
-      "not_supported": "Dieses Gerät ist kein unterstützter Lautsprecher."
+      "not_supported": "Dieses Gerät ist kein unterstützter Lautsprecher.",
+      "password_length": "Ein WLAN-Passwort hat mindestens 8 Zeichen.",
+      "name_required": "Gib einen Namen ein.",
+      "setup_rejected": "Der Lautsprecher hat die Daten abgelehnt. Versuche es noch einmal.",
+      "network_gone": "Der Lautsprecher empfängt dieses WLAN nicht mehr."
     },
     "abort": {
       "already_configured": "Der Lautsprecher ist bereits eingerichtet.",
@@ -54,7 +108,18 @@
       "not_supported": "Dieses Gerät ist kein unterstützter Lautsprecher.",
       "unique_id_mismatch": "Das ist ein anderer Lautsprecher.",
       "reconfigure_successful": "Die Verbindung wurde geändert.",
-      "reauth_successful": "Die PIN wurde geändert."
+      "reauth_successful": "Die PIN wurde geändert.",
+      "no_wifi": "Der Home-Assistant-Server hat kein WLAN, das die Integration nutzen kann. Richte den Lautsprecher mit der Urbanears-App ein, danach findet Home Assistant ihn von selbst.",
+      "wifi_in_use": "Das WLAN des Home-Assistant-Servers ist eingeschaltet und wird deshalb nicht angetastet. Schalte es unter Einstellungen → System → Netzwerk aus, wenn der Server am Netzwerkkabel hängt.",
+      "scan_failed": "Die WLAN-Suche des Home-Assistant-Servers ist fehlgeschlagen.",
+      "cannot_join": "Home Assistant konnte sich nicht mit dem Lautsprecher verbinden. Ist er noch im Einrichtungsmodus und in Reichweite des Servers?",
+      "setup_rejected": "Der Lautsprecher hat die Einrichtung abgelehnt.",
+      "no_networks": "Der Lautsprecher empfängt kein WLAN."
+    },
+    "progress": {
+      "searching": "Suche nach neuen Lautsprechern …",
+      "connecting": "Verbinde mit „{ssid}“ …",
+      "applying": "Der Lautsprecher verbindet sich mit „{network}“. Das kann zwei bis drei Minuten dauern."
     }
   },
   "entity": {

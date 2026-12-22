@@ -21,6 +21,7 @@ Entwickelt und getestet mit einem Baggen (Firmware 1.3.26). Der **Stammen** geh�
 | Bluetooth-Kopplung | Taste |
 | Lautsprecher umbenennen | Textfeld |
 | Multiroom-Übertragung optimieren | Schalter |
+| Neuen Lautsprecher ins WLAN bringen | Einrichtungsdialog, mit automatischer Erkennung |
 
 ### Was nicht enthalten ist
 
@@ -36,7 +37,22 @@ Voraussetzung ist Home Assistant 2026.12 oder neuer.
 
 **Von Hand:** Den Ordner `custom_components/urbanears_connected` nach `config/custom_components/` kopieren und Home Assistant neu starten.
 
-Danach unter **Einstellungen → Geräte & Dienste** den gefundenen Lautsprecher bestätigen. Wird er nicht gefunden: **Integration hinzufügen → Urbanears Connected** und die IP-Adresse eingeben. Die PIN ist normalerweise `1234`.
+Danach unter **Einstellungen → Geräte & Dienste** den gefundenen Lautsprecher bestätigen. Wird er nicht gefunden: **Integration hinzufügen → Urbanears Connected → Lautsprecher ist schon im Netzwerk** und die IP-Adresse eingeben. Die PIN ist normalerweise `1234`.
+
+## Neuen Lautsprecher einrichten
+
+Ein neuer oder zurückgesetzter Lautsprecher öffnet ein eigenes Einrichtungs-WLAN. Home Assistant kann ihn darüber ohne die Urbanears-App ins Heimnetz bringen.
+
+**Voraussetzungen:**
+
+- Home Assistant OS auf einem Gerät mit WLAN, das selbst am **Netzwerkkabel** hängt. Das WLAN muss unter *Einstellungen → System → Netzwerk* ausgeschaltet sein. Ein eingeschaltetes WLAN rührt die Integration nicht an.
+- Der Lautsprecher steht in WLAN-Reichweite des Servers, und der Ring um den SOURCE-Knopf blinkt durchgehend. Falls nicht: SOURCE auf das Wolken-Symbol drehen und den Knopf gedrückt halten, bis der Ring blinkt.
+
+**Automatisch:** Ist schon ein Lautsprecher eingerichtet, sucht Home Assistant alle fünf Minuten nach neuen und zeigt sie unter *Entdeckt* an.
+
+**Von Hand:** *Integration hinzufügen → Urbanears Connected → Neuen Lautsprecher ins WLAN bringen*.
+
+Home Assistant verbindet sich kurz mit dem Einrichtungs-WLAN, fragt nach Heimnetz, Passwort und Namen und schaltet das WLAN des Servers danach wieder aus. Das Passwort wird mit dem Schlüssel des Lautsprechers verschlüsselt übertragen und nicht gespeichert. Das Einrichtungs-WLAN selbst ist offen, das gibt der Lautsprecher so vor: Bestätige deshalb nur Lautsprecher, die du gerade selbst einrichtest.
 
 ## Aktionen
 
@@ -72,4 +88,4 @@ data:
 
 ## Technik
 
-Der Baggen nutzt ein Modul von Frontier Silicon und dessen lokale HTTP-Schnittstelle (FSAPI). Hilfreich waren [fsapi-tools](https://github.com/MatrixEditor/fsapi-tools) und [python-afsapi](https://github.com/wlcrs/python-afsapi). Die Tests in `tests/` laufen gegen einen simulierten Lautsprecher.
+Der Baggen nutzt ein Modul von Frontier Silicon und dessen lokale HTTP-Schnittstelle (FSAPI). Hilfreich waren [fsapi-tools](https://github.com/MatrixEditor/fsapi-tools) und [python-afsapi](https://github.com/wlcrs/python-afsapi), für die WLAN-Einrichtung außerdem [RadioPult](https://github.com/CSchoch/RadioPult). Die Tests in `tests/` laufen gegen einen simulierten Lautsprecher.

@@ -5,6 +5,7 @@ from typing import Final
 
 DOMAIN: Final = "urbanears_connected"
 DEFAULT_PIN: Final = "1234"
+CONF_SSID: Final = "ssid"
 
 SCAN_INTERVAL = timedelta(seconds=5)
 PRESET_REFRESH_INTERVAL: Final = 300.0

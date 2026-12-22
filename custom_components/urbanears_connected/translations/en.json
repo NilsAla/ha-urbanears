@@ -3,6 +3,13 @@
     "flow_title": "{name}",
     "step": {
       "user": {
+        "title": "Add a speaker",
+        "menu_options": {
+          "setup": "Connect a new speaker to Wi-Fi",
+          "address": "The speaker is already in the network"
+        }
+      },
+      "address": {
         "title": "Connect speaker",
         "data": {
           "host": "IP address",
@@ -11,6 +18,49 @@
         "data_description": {
           "host": "Address of the speaker in your network.",
           "pin": "1234 unless it was changed."
+        }
+      },
+      "setup_confirm": {
+        "title": "New speaker found",
+        "description": "A speaker is waiting for its setup (Wi-Fi \"{ssid}\"). Home Assistant briefly connects to it with the Wi-Fi of the server. Only continue if this is your speaker."
+      },
+      "setup_none": {
+        "title": "No new speaker found",
+        "description": "The ring around the SOURCE knob must blink continuously. If it does not: turn SOURCE to the cloud icon and hold the knob until the ring blinks. The speaker then forgets its previous Wi-Fi. It must be within Wi-Fi range of the Home Assistant server.",
+        "menu_options": {
+          "setup": "Search again",
+          "address": "Enter the IP address"
+        }
+      },
+      "setup_pick": {
+        "title": "Choose a speaker",
+        "data": {
+          "ssid": "Speaker"
+        },
+        "data_description": {
+          "ssid": "Name of the setup Wi-Fi."
+        }
+      },
+      "setup_wifi": {
+        "title": "Connect to your Wi-Fi",
+        "description": "Your {model} is ready. The password is sent to the speaker encrypted and is not stored in Home Assistant.",
+        "data": {
+          "ssid": "Wi-Fi",
+          "password": "Wi-Fi password",
+          "name": "Speaker name"
+        },
+        "data_description": {
+          "ssid": "Networks the speaker can see.",
+          "password": "Leave empty for an open network.",
+          "name": "Also shown in Spotify, AirPlay and Google Cast."
+        }
+      },
+      "setup_not_found": {
+        "title": "Speaker not found",
+        "description": "The speaker accepted the settings but did not appear in the network. If the ring around SOURCE blinks again, the password for \"{network}\" was probably wrong.",
+        "menu_options": {
+          "setup_apply": "Keep waiting",
+          "setup_connect": "Enter the Wi-Fi settings again"
         }
       },
       "reconfigure": {
@@ -43,7 +93,11 @@
       "cannot_connect": "The speaker does not answer. Is it plugged in and in the same network?",
       "invalid_auth": "The PIN is wrong.",
       "invalid_host": "This is not a valid address.",
-      "not_supported": "This device is not a supported speaker."
+      "not_supported": "This device is not a supported speaker.",
+      "password_length": "A Wi-Fi password has at least 8 characters.",
+      "name_required": "Enter a name.",
+      "setup_rejected": "The speaker rejected the settings. Try again.",
+      "network_gone": "The speaker no longer sees this Wi-Fi."
     },
     "abort": {
       "already_configured": "The speaker is already set up.",
@@ -54,7 +108,18 @@
       "not_supported": "This device is not a supported speaker.",
       "unique_id_mismatch": "This is a different speaker.",
       "reconfigure_successful": "The connection was changed.",
-      "reauth_successful": "The PIN was changed."
+      "reauth_successful": "The PIN was changed.",
+      "no_wifi": "The Home Assistant server has no Wi-Fi that the integration can use. Set the speaker up with the Urbanears app; Home Assistant then finds it by itself.",
+      "wifi_in_use": "The Wi-Fi of the Home Assistant server is switched on and is therefore left alone. If the server uses a network cable, switch it off under Settings → System → Network.",
+      "scan_failed": "The Wi-Fi scan of the Home Assistant server failed.",
+      "cannot_join": "Home Assistant could not connect to the speaker. Is it still in setup mode and in range of the server?",
+      "setup_rejected": "The speaker rejected the setup.",
+      "no_networks": "The speaker does not see any Wi-Fi."
+    },
+    "progress": {
+      "searching": "Searching for new speakers…",
+      "connecting": "Connecting to \"{ssid}\"…",
+      "applying": "The speaker is connecting to \"{network}\". This can take two to three minutes."
     }
   },
   "entity": {

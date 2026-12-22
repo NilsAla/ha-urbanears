@@ -51,6 +51,7 @@ class FakeSpeaker:
         self.reject = set()
         self.page_timeouts = 1  # how often the second block of a long list times out
         self.presets = {}
+        self.networks = []
         self.n = {
             "sys.power": 1,
             "sys.mode": 6,
@@ -150,6 +151,12 @@ class FakeSpeaker:
             return [f(label=e) for e in EQ]
         if node == "sys.caps.eqBands":
             return [f(label=b, min=-6, max=6) for b in ("Bass", "Treble")]
+        if node == "sys.net.wlan.scanList":
+            return [
+                f'<field name="ssid"><array>{ssid.encode().hex()}</array></field>'
+                + f(privacy=privacy, wpscapability=0, rssi=rssi)
+                for ssid, privacy, rssi in self.networks
+            ]
         if node == "nav.presets":
             return [
                 f(name=self.presets.get(i, ""), type="IR", artworkurl="")
@@ -212,8 +219,10 @@ def _custom(enable_custom_integrations):
 def speaker():
     fake = FakeSpeaker()
 
+    fake.others = {}  # further speakers by address
+
     async def fetch(self, path):
-        return await fake.fetch(path)
+        return await fake.others.get(self.host, fake).fetch(path)
 
     with patch.object(FsApi, "_fetch", fetch):
         yield fake
