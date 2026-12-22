@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "button": { "bluetooth_pairing": { "default": "mdi:bluetooth-connect" } },
+    "number": {
+      "bass": { "default": "mdi:music-clef-bass" },
+      "treble": { "default": "mdi:music-clef-treble" }
+    },
+    "select": { "preset": { "default": "mdi:star" } },
+    "switch": { "transport_optimisation": { "default": "mdi:speaker-multiple" } },
+    "text": { "speaker_name": { "default": "mdi:rename-box" } }
+  },
+  "services": {
+    "play_preset": { "service": "mdi:play" },
+    "save_preset": { "service": "mdi:star-plus" },
+    "delete_preset": { "service": "mdi:star-off" }
+  }
+}

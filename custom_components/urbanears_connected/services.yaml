@@ -1,0 +1,16 @@
+play_preset: &preset
+  target:
+    entity:
+      integration: urbanears_connected
+      domain: media_player
+  fields:
+    slot:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 7
+          mode: box
+save_preset: *preset
+delete_preset: *preset

@@ -1,0 +1,154 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Lautsprecher verbinden",
+        "data": {
+          "host": "IP-Adresse",
+          "pin": "PIN"
+        },
+        "data_description": {
+          "host": "Adresse des Lautsprechers in deinem Netzwerk.",
+          "pin": "1234, sofern sie nicht geändert wurde."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "IP-Adresse",
+          "pin": "PIN"
+        },
+        "data_description": {
+          "host": "Adresse des Lautsprechers in deinem Netzwerk.",
+          "pin": "1234, sofern sie nicht geändert wurde."
+        }
+      },
+      "confirm": {
+        "title": "Lautsprecher gefunden",
+        "description": "Möchtest du {name} hinzufügen?"
+      },
+      "reauth_confirm": {
+        "title": "PIN abgelehnt",
+        "description": "Der Lautsprecher akzeptiert die PIN nicht mehr.",
+        "data": {
+          "pin": "PIN"
+        },
+        "data_description": {
+          "pin": "Die neue PIN des Lautsprechers."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der Lautsprecher antwortet nicht. Ist er eingesteckt und im selben Netzwerk?",
+      "invalid_auth": "Die PIN ist falsch.",
+      "invalid_host": "Das ist keine gültige Adresse.",
+      "not_supported": "Dieses Gerät ist kein unterstützter Lautsprecher."
+    },
+    "abort": {
+      "already_configured": "Der Lautsprecher ist bereits eingerichtet.",
+      "already_in_progress": "Die Einrichtung läuft bereits.",
+      "cannot_connect": "Der Lautsprecher antwortet nicht.",
+      "invalid_auth": "Der Lautsprecher hat eine eigene PIN. Füge ihn von Hand hinzu.",
+      "invalid_host": "Ungültige Adresse.",
+      "not_supported": "Dieses Gerät ist kein unterstützter Lautsprecher.",
+      "unique_id_mismatch": "Das ist ein anderer Lautsprecher.",
+      "reconfigure_successful": "Die Verbindung wurde geändert.",
+      "reauth_successful": "Die PIN wurde geändert."
+    }
+  },
+  "entity": {
+    "button": {
+      "bluetooth_pairing": {
+        "name": "Bluetooth-Kopplung"
+      }
+    },
+    "number": {
+      "bass": {
+        "name": "Bass"
+      },
+      "treble": {
+        "name": "Höhen"
+      }
+    },
+    "select": {
+      "preset": {
+        "name": "Preset"
+      }
+    },
+    "switch": {
+      "transport_optimisation": {
+        "name": "Multiroom-Übertragung optimieren"
+      }
+    },
+    "text": {
+      "speaker_name": {
+        "name": "Lautsprechername"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_reach": {
+      "message": "Der Lautsprecher antwortet nicht."
+    },
+    "rejected": {
+      "message": "Der Lautsprecher hat den Befehl abgelehnt: {error}"
+    },
+    "unknown_source": {
+      "message": "Der Lautsprecher hat keine Quelle {source}."
+    },
+    "unknown_sound_mode": {
+      "message": "Der Lautsprecher hat kein Equalizer-Preset {sound_mode}."
+    },
+    "empty_preset": {
+      "message": "Preset {slot} ist leer."
+    },
+    "cannot_save_preset": {
+      "message": "Die aktuelle Wiedergabe lässt sich nicht als Preset speichern. Starte zuerst einen Radiosender oder eine Spotify-Playlist."
+    },
+    "unknown_media": {
+      "message": "Unbekannter Inhalt."
+    },
+    "unsupported_media": {
+      "message": "Dieser Player spielt nur Presets und Radiosender. Nutze für Dateien, Links und Ansagen den Google-Cast-Player des Lautsprechers."
+    },
+    "browse_off": {
+      "message": "Schalte den Lautsprecher ein, um Radiosender zu durchsuchen."
+    },
+    "browse_busy": {
+      "message": "Das Durchsuchen der Sender würde die Wiedergabe unterbrechen. Stoppe sie oder wähle zuerst Internet Radio als Quelle."
+    }
+  },
+  "services": {
+    "play_preset": {
+      "name": "Preset abspielen",
+      "description": "Spielt ein gespeichertes Preset und schaltet den Lautsprecher bei Bedarf ein.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Platz 1 bis 7, wie am SOURCE-Knopf."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Preset speichern",
+      "description": "Speichert die aktuelle Wiedergabe. Ein vorhandenes Preset auf diesem Platz wird ersetzt.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Platz 1 bis 7, wie am SOURCE-Knopf."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Preset löschen",
+      "description": "Leert einen Preset-Platz.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Platz 1 bis 7, wie am SOURCE-Knopf."
+        }
+      }
+    }
+  }
+}

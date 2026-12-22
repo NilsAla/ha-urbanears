@@ -1,0 +1,154 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect speaker",
+        "data": {
+          "host": "IP address",
+          "pin": "PIN"
+        },
+        "data_description": {
+          "host": "Address of the speaker in your network.",
+          "pin": "1234 unless it was changed."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "host": "IP address",
+          "pin": "PIN"
+        },
+        "data_description": {
+          "host": "Address of the speaker in your network.",
+          "pin": "1234 unless it was changed."
+        }
+      },
+      "confirm": {
+        "title": "Speaker found",
+        "description": "Do you want to add {name}?"
+      },
+      "reauth_confirm": {
+        "title": "PIN rejected",
+        "description": "The speaker no longer accepts the PIN.",
+        "data": {
+          "pin": "PIN"
+        },
+        "data_description": {
+          "pin": "The new PIN of the speaker."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The speaker does not answer. Is it plugged in and in the same network?",
+      "invalid_auth": "The PIN is wrong.",
+      "invalid_host": "This is not a valid address.",
+      "not_supported": "This device is not a supported speaker."
+    },
+    "abort": {
+      "already_configured": "The speaker is already set up.",
+      "already_in_progress": "The setup is already running.",
+      "cannot_connect": "The speaker does not answer.",
+      "invalid_auth": "The speaker uses its own PIN. Add it by hand.",
+      "invalid_host": "Invalid address.",
+      "not_supported": "This device is not a supported speaker.",
+      "unique_id_mismatch": "This is a different speaker.",
+      "reconfigure_successful": "The connection was changed.",
+      "reauth_successful": "The PIN was changed."
+    }
+  },
+  "entity": {
+    "button": {
+      "bluetooth_pairing": {
+        "name": "Bluetooth pairing"
+      }
+    },
+    "number": {
+      "bass": {
+        "name": "Bass"
+      },
+      "treble": {
+        "name": "Treble"
+      }
+    },
+    "select": {
+      "preset": {
+        "name": "Preset"
+      }
+    },
+    "switch": {
+      "transport_optimisation": {
+        "name": "Optimise multiroom stream"
+      }
+    },
+    "text": {
+      "speaker_name": {
+        "name": "Speaker name"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_reach": {
+      "message": "The speaker does not answer."
+    },
+    "rejected": {
+      "message": "The speaker rejected the command: {error}"
+    },
+    "unknown_source": {
+      "message": "The speaker has no source {source}."
+    },
+    "unknown_sound_mode": {
+      "message": "The speaker has no equalizer preset {sound_mode}."
+    },
+    "empty_preset": {
+      "message": "Preset {slot} is empty."
+    },
+    "cannot_save_preset": {
+      "message": "What is playing cannot be stored as a preset. Start a radio station or Spotify playlist first."
+    },
+    "unknown_media": {
+      "message": "Unknown media."
+    },
+    "unsupported_media": {
+      "message": "This player only plays presets and radio stations. Use the Google Cast player of the speaker for files, links and announcements."
+    },
+    "browse_off": {
+      "message": "Switch the speaker on to browse radio stations."
+    },
+    "browse_busy": {
+      "message": "Browsing stations would interrupt the playback. Stop it or select Internet Radio as the source first."
+    }
+  },
+  "services": {
+    "play_preset": {
+      "name": "Play preset",
+      "description": "Plays a stored preset and switches the speaker on if needed.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Slot 1 to 7, as on the SOURCE knob."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Save preset",
+      "description": "Stores what is playing. An existing preset in this slot is replaced.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Slot 1 to 7, as on the SOURCE knob."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Delete preset",
+      "description": "Clears a preset slot.",
+      "fields": {
+        "slot": {
+          "name": "Preset",
+          "description": "Slot 1 to 7, as on the SOURCE knob."
+        }
+      }
+    }
+  }
+}
